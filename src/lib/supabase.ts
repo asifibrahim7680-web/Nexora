@@ -1,9 +1,15 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-const rawUrl =
-  (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim() ||
-  (import.meta.env.NEXT_PUBLIC_SUPABASE_URL as string | undefined)?.trim() ||
-  '';
+const urlCandidates = [
+  (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim() || '',
+  (import.meta.env.NEXT_PUBLIC_SUPABASE_URL as string | undefined)?.trim() || '',
+].filter(Boolean);
+
+const isValidHttpUrl = (value: string) => /^https?:\/\/[^\s/$.?#].[^\s]*$/i.test(value);
+
+const rawUrl = urlCandidates.find(isValidHttpUrl) || '';
+export const hasInvalidSupabaseUrl = urlCandidates.length > 0 && rawUrl.length === 0;
+
 const rawKey =
   (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim() ||
   (import.meta.env.VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY as string | undefined)?.trim() ||
@@ -11,9 +17,7 @@ const rawKey =
   (import.meta.env.NEXT_PUBLIC_SUPABASE_ANON_KEY as string | undefined)?.trim() ||
   '';
 
-const isValidHttpUrl = /^https?:\/\/[^\s/$.?#].[^\s]*$/i.test(rawUrl);
-
-export const isSupabaseConfigured = Boolean(isValidHttpUrl && rawKey.length > 0);
+export const isSupabaseConfigured = Boolean(rawUrl.length > 0 && rawKey.length > 0);
 
 export const supabase: SupabaseClient | null = isSupabaseConfigured
   ? createClient(rawUrl, rawKey, {

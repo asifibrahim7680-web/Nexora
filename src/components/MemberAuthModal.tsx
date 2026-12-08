@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { hasInvalidSupabaseUrl } from '../lib/supabase';
 
 interface MemberAuthModalProps {
   isOpen: boolean;
@@ -198,22 +199,47 @@ export const MemberAuthModal: React.FC<MemberAuthModalProps> = ({ isOpen, onClos
         {!isSupabaseReady ? (
           <div className="p-5 rounded-xl bg-[#F7F6FF] border border-[#E5E3F4] flex flex-col gap-2">
             <h4 className="font-headline text-base font-bold text-[#15172A]">
-              Supabase Environment Setup Needed
+              {hasInvalidSupabaseUrl
+                ? 'Invalid Supabase Project URL'
+                : 'Supabase Environment Setup Needed'}
             </h4>
             <p className="font-body text-sm leading-6 text-[#4E526E]">
-              Add{' '}
-              <span className="font-mono text-xs text-[#15172A]">
-                NEXT_PUBLIC_SUPABASE_URL
-              </span>{' '}
-              (or <span className="font-mono text-xs text-[#15172A]">VITE_SUPABASE_URL</span>)
-              and{' '}
-              <span className="font-mono text-xs text-[#15172A]">
-                NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
-              </span>{' '}
-              (or{' '}
-              <span className="font-mono text-xs text-[#15172A]">VITE_SUPABASE_ANON_KEY</span>
-              ) in your environment secrets to activate member authentication and persistent
-              Supabase storage.
+              {hasInvalidSupabaseUrl ? (
+                <>
+                  Your{' '}
+                  <span className="font-mono text-xs text-[#15172A]">
+                    NEXT_PUBLIC_SUPABASE_URL
+                  </span>{' '}
+                  /{' '}
+                  <span className="font-mono text-xs text-[#15172A]">VITE_SUPABASE_URL</span>{' '}
+                  secret does not contain a valid{' '}
+                  <span className="font-mono text-xs text-[#15172A]">https://</span> URL (it
+                  currently holds a key instead of your Project URL). Update it to your{' '}
+                  <span className="font-mono text-xs text-[#15172A]">
+                    https://&lt;project-ref&gt;.supabase.co
+                  </span>{' '}
+                  URL and restart the server.
+                </>
+              ) : (
+                <>
+                  Add{' '}
+                  <span className="font-mono text-xs text-[#15172A]">
+                    NEXT_PUBLIC_SUPABASE_URL
+                  </span>{' '}
+                  (or{' '}
+                  <span className="font-mono text-xs text-[#15172A]">VITE_SUPABASE_URL</span>)
+                  and{' '}
+                  <span className="font-mono text-xs text-[#15172A]">
+                    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+                  </span>{' '}
+                  (or{' '}
+                  <span className="font-mono text-xs text-[#15172A]">
+                    VITE_SUPABASE_ANON_KEY
+                  </span>
+                  ) in your environment secrets to activate member authentication and
+                  persistent Supabase storage.
+                </>
+              )}
             </p>
           </div>
         ) : authLoading ? (

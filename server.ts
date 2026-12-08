@@ -9,16 +9,24 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 dotenv.config();
 
-const serverSupabaseUrl = (
-  process.env.SUPABASE_URL ||
-  process.env.VITE_SUPABASE_URL ||
-  process.env.NEXT_PUBLIC_SUPABASE_URL ||
-  ''
-).trim();
-const serverSupabaseServiceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+const serverSupabaseUrl =
+  [
+    process.env.SUPABASE_URL,
+    process.env.VITE_SUPABASE_URL,
+    process.env.NEXT_PUBLIC_SUPABASE_URL,
+  ]
+    .map((val) => (val || '').trim())
+    .find((val) => /^https?:\/\/[^\s/$.?#].[^\s]*$/i.test(val)) || '';
+const rawServiceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+const isPublishableKeyInServiceSlot = rawServiceKey.startsWith('sb_publishable_');
+if (isPublishableKeyInServiceSlot) {
+  console.warn(
+    'SUPABASE_SERVICE_ROLE_KEY is set to a publishable key; falling back to local SQLite for Organizer Portal until a Supabase secret/service_role key is provided.'
+  );
+}
+const serverSupabaseServiceKey = isPublishableKeyInServiceSlot ? '' : rawServiceKey;
 const supabaseAdmin: SupabaseClient | null =
-  /^https?:\/\/[^\s/$.?#].[^\s]*$/i.test(serverSupabaseUrl) &&
-  serverSupabaseServiceKey.length > 0
+  serverSupabaseUrl.length > 0 && serverSupabaseServiceKey.length > 0
     ? createClient(serverSupabaseUrl, serverSupabaseServiceKey, {
         auth: { persistSession: false, autoRefreshToken: false },
       })
