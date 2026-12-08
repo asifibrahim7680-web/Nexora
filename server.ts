@@ -693,6 +693,8 @@ app.patch('/api/admin/:collection/:id', requireAdminAuth, async (req, res) => {
   res.json({ id, status });
 });
 
+export { app };
+
 async function startServer() {
   if (!IS_PROD) {
     const { createServer: createViteServer } = await import('vite');
@@ -701,37 +703,6 @@ async function startServer() {
       appType: 'spa',
     });
     app.use(vite.middlewares);
-  } else {
-    const distDir = path.resolve(__dirname, 'dist');
-    const distIndexPath = path.resolve(distDir, 'index.html');
-    const publicSupabaseKey =
-      [
-        process.env.VITE_SUPABASE_ANON_KEY,
-        process.env.VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY,
-        process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
-        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-      ]
-        .map((v) => (v || '').trim())
-        .find((v) => v.length > 0 && !/^https?:\/\//i.test(v)) || '';
-    const serializedPublicEnv = JSON.stringify({
-      supabaseUrl: serverSupabaseUrl,
-      supabasePublishableKey: publicSupabaseKey,
-    }).replace(/</g, '\\u003c');
-
-    app.use(express.static(distDir, { index: false }));
-    app.get('*', (_req, res) => {
-      try {
-        const html = fs.readFileSync(distIndexPath, 'utf8');
-        const injected = html.replace(
-          '</head>',
-          `<script>window.__NEXORA_PUBLIC_ENV__=${serializedPublicEnv};</script></head>`
-        );
-        res.type('html').send(injected);
-      } catch (err) {
-        console.error('Failed to serve production index.html:', err);
-        res.status(500).send('Application build missing. Run npm run build.');
-      }
-    });
   }
 
   app.listen(PORT, '0.0.0.0', () => {
@@ -739,7 +710,10 @@ async function startServer() {
   });
 }
 
-startServer().catch((err) => {
-  console.error('Failed to start server:', err);
-  process.exit(1);
-});
+// Only start the server when run directly, not when imported as a module (e.g. on Vercel)
+if (import.meta.main) {
+  startServer().catch((err) => {
+    console.error('Failed to start server:', err);
+    process.exit(1);
+  });
+}
