@@ -574,11 +574,11 @@ export const TEAM_GROUPS: TeamRoleGroup[] = [
       {
         id: 'asif-ibrahim',
         name: 'Asif Ibrahim',
-        role: 'Organiser',
+        role: 'Co-founder',
         college: 'Nexora Student Community',
         imageUrl: '/assets/uploads/asif.jpg',
         linkedInUrl: 'https://www.linkedin.com/in/aasif-ibrahim-135b9b371',
-        bio: 'Core team member supporting community operations, events, and student outreach.',
+        bio: 'Co-founder of Nexora, driving community strategy, technical initiatives, and platform development.',
         isPlaceholder: false,
       },
     ],
