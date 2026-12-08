@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
@@ -43,9 +44,18 @@ const TOKEN_SECRET =
     ? process.env.SESSION_SECRET
     : crypto.randomBytes(32).toString('hex');
 
-const DATA_DIR = path.resolve(__dirname, 'data');
-if (!fs.existsSync(DATA_DIR)) {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
+const preferredDataDir = path.resolve(__dirname, 'data');
+let DATA_DIR = preferredDataDir;
+try {
+  if (!fs.existsSync(preferredDataDir)) {
+    fs.mkdirSync(preferredDataDir, { recursive: true });
+  }
+  fs.accessSync(preferredDataDir, fs.constants.W_OK);
+} catch {
+  DATA_DIR = path.join(os.tmpdir(), 'nexora-community-data');
+  if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+  }
 }
 
 const DB_PATH = path.resolve(DATA_DIR, 'nexora-community.db');
@@ -604,9 +614,34 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(__dirname, 'dist');
-    app.use(express.static(distDir));
+    const distIndexPath = path.resolve(distDir, 'index.html');
+    const publicSupabaseKey =
+      [
+        process.env.VITE_SUPABASE_ANON_KEY,
+        process.env.VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY,
+        process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+      ]
+        .map((v) => (v || '').trim())
+        .find((v) => v.length > 0 && !/^https?:\/\//i.test(v)) || '';
+    const serializedPublicEnv = JSON.stringify({
+      supabaseUrl: serverSupabaseUrl,
+      supabasePublishableKey: publicSupabaseKey,
+    }).replace(/</g, '\\u003c');
+
+    app.use(express.static(distDir, { index: false }));
     app.get('*', (_req, res) => {
-      res.sendFile(path.resolve(distDir, 'index.html'));
+      try {
+        const html = fs.readFileSync(distIndexPath, 'utf8');
+        const injected = html.replace(
+          '</head>',
+          `<script>window.__NEXORA_PUBLIC_ENV__=${serializedPublicEnv};</script></head>`
+        );
+        res.type('html').send(injected);
+      } catch (err) {
+        console.error('Failed to serve production index.html:', err);
+        res.status(500).send('Application build missing. Run npm run build.');
+      }
     });
   }
 

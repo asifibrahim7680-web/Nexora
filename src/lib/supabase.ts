@@ -1,8 +1,21 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
+declare global {
+  interface Window {
+    __NEXORA_PUBLIC_ENV__?: {
+      supabaseUrl?: string;
+      supabasePublishableKey?: string;
+    };
+  }
+}
+
+const runtimeEnv =
+  typeof window !== 'undefined' ? window.__NEXORA_PUBLIC_ENV__ : undefined;
+
 const urlCandidates = [
   (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim() || '',
   (import.meta.env.NEXT_PUBLIC_SUPABASE_URL as string | undefined)?.trim() || '',
+  (runtimeEnv?.supabaseUrl || '').trim(),
 ].filter(Boolean);
 
 const isValidHttpUrl = (value: string) => /^https?:\/\/[^\s/$.?#].[^\s]*$/i.test(value);
@@ -15,6 +28,7 @@ const rawKey =
   (import.meta.env.VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY as string | undefined)?.trim() ||
   (import.meta.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY as string | undefined)?.trim() ||
   (import.meta.env.NEXT_PUBLIC_SUPABASE_ANON_KEY as string | undefined)?.trim() ||
+  (runtimeEnv?.supabasePublishableKey || '').trim() ||
   '';
 
 export const isSupabaseConfigured = Boolean(rawUrl.length > 0 && rawKey.length > 0);
