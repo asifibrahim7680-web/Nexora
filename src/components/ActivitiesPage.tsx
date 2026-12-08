@@ -13,7 +13,7 @@ import {
   Trophy,
   Users,
 } from 'lucide-react';
-import { ACTIVITIES, ActivityIconName, ActivityItem } from '../data/communityData';
+import { ACTIVITIES, ActivityIconName, ActivityItem } from '../content/communityData';
 import { Reveal } from './Reveal';
 
 interface ActivitiesPageProps {

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Camera } from 'lucide-react';
-import { GALLERY_ITEMS, GalleryItem } from '../data/communityData';
+import { GALLERY_ITEMS, GalleryItem } from '../content/communityData';
 import { ResilientImage } from './ResilientImage';
 import { Reveal } from './Reveal';
 

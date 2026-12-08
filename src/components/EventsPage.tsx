@@ -4,7 +4,7 @@ import {
   CommunityEvent,
   EventCategory,
   SAMPLE_EVENTS,
-} from '../data/communityData';
+} from '../content/communityData';
 import { ResilientImage } from './ResilientImage';
 import { Reveal } from './Reveal';
 

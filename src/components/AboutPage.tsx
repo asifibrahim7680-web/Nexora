@@ -1,6 +1,6 @@
 import React from 'react';
 import { ArrowRight, BookOpen, Compass, Globe, Sparkles, Users } from 'lucide-react';
-import { COMMUNITY_IMAGES, COMMUNITY_INFO } from '../data/communityData';
+import { COMMUNITY_IMAGES, COMMUNITY_INFO } from '../content/communityData';
 import { ResilientImage } from './ResilientImage';
 import { Reveal } from './Reveal';
 

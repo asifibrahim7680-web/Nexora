@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowRight, Check, CheckCircle2, Loader2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { MEMBERSHIP_BENEFITS } from '../data/communityData';
+import { MEMBERSHIP_BENEFITS } from '../content/communityData';
 import { submitMembershipRecord } from '../lib/supabase';
 import { Reveal } from './Reveal';
 

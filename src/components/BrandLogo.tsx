@@ -1,5 +1,5 @@
 import React from 'react';
-import { COMMUNITY_INFO } from '../data/communityData';
+import { COMMUNITY_INFO } from '../content/communityData';
 
 interface BrandLogoProps {
   variant?: 'light' | 'dark';

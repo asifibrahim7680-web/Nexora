@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { ArrowRight, Check, X } from 'lucide-react';
-import { ActivityItem } from '../data/communityData';
+import { ActivityItem } from '../content/communityData';
 
 interface ActivityModalProps {
   activity: ActivityItem | null;

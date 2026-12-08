@@ -22,7 +22,7 @@ import { Navbar } from './components/Navbar';
 import { PageBanner } from './components/PageBanner';
 import { ProgramsPage } from './components/ProgramsPage';
 import { TeamPage } from './components/TeamPage';
-import { ActivityItem, COMMUNITY_INFO, CommunityEvent } from './data/communityData';
+import { ActivityItem, COMMUNITY_INFO, CommunityEvent } from './content/communityData';
 
 const VALID_ROUTES = new Set([
   '/',

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Calendar, CheckCircle2, Loader2, MapPin, Users, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { CommunityEvent } from '../data/communityData';
+import { CommunityEvent } from '../content/communityData';
 import { submitEventRegistrationRecord } from '../lib/supabase';
 import { ResilientImage } from './ResilientImage';
 

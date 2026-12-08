@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Menu, User, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { NAV_LINKS } from '../data/communityData';
+import { NAV_LINKS } from '../content/communityData';
 import { BrandLogo } from './BrandLogo';
 
 interface NavbarProps {

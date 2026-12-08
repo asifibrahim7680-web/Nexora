@@ -12,7 +12,7 @@ import {
   Send,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { COMMUNITY_INFO } from '../data/communityData';
+import { COMMUNITY_INFO } from '../content/communityData';
 import { submitCommunityEnquiryRecord } from '../lib/supabase';
 
 interface ContactPageProps {

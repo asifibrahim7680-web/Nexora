@@ -1,6 +1,6 @@
 import React from 'react';
 import { Github, Instagram, Linkedin } from 'lucide-react';
-import { COMMUNITY_INFO } from '../data/communityData';
+import { COMMUNITY_INFO } from '../content/communityData';
 import { BrandLogo } from './BrandLogo';
 
 interface FooterProps {

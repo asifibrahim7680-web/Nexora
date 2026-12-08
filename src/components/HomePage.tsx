@@ -17,7 +17,7 @@ import {
   IMPACT_PILLARS,
   SAMPLE_EVENTS,
   SAMPLE_TESTIMONIALS,
-} from '../data/communityData';
+} from '../content/communityData';
 import { ResilientImage } from './ResilientImage';
 import { Reveal } from './Reveal';
 

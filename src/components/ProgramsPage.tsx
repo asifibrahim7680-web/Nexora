@@ -1,6 +1,6 @@
 import React from 'react';
 import { ArrowRight, Check } from 'lucide-react';
-import { PROGRAMS } from '../data/communityData';
+import { PROGRAMS } from '../content/communityData';
 import { Reveal } from './Reveal';
 
 interface ProgramsPageProps {

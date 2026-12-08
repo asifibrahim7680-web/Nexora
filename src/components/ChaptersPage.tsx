@@ -1,6 +1,6 @@
 import React from 'react';
 import { ArrowRight, Building2, Compass, Users } from 'lucide-react';
-import { CHAPTER_PLACEHOLDERS, COMMUNITY_IMAGES } from '../data/communityData';
+import { CHAPTER_PLACEHOLDERS, COMMUNITY_IMAGES } from '../content/communityData';
 import { ResilientImage } from './ResilientImage';
 import { Reveal } from './Reveal';
 

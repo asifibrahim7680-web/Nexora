@@ -1,6 +1,6 @@
 import React from 'react';
 import { ArrowRight, UserCheck, Users } from 'lucide-react';
-import { COMMUNITY_IMAGES, TEAM_GROUPS } from '../data/communityData';
+import { COMMUNITY_IMAGES, TEAM_GROUPS } from '../content/communityData';
 import { ResilientImage } from './ResilientImage';
 import { Reveal } from './Reveal';
 

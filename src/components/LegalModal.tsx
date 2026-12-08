@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { X } from 'lucide-react';
-import { COMMUNITY_INFO } from '../data/communityData';
+import { COMMUNITY_INFO } from '../content/communityData';
 
 interface LegalModalProps {
   documentType: 'privacy' | 'terms' | null;
