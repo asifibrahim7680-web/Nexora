@@ -116,7 +116,11 @@ const ALLOWED_ENQUIRY_TYPES = new Set([
   'Program Application',
 ]);
 
-const ALLOWED_STATUSES = new Set(['new', 'pending', 'registered', 'reviewed', 'approved', 'archived']);
+const ALLOWED_STATUSES = new Map<string, Set<string>>([
+  ['memberships', new Set(['pending', 'reviewed', 'approved', 'archived'])],
+  ['registrations', new Set(['registered', 'reviewed', 'approved', 'archived'])],
+  ['enquiries', new Set(['new', 'reviewed', 'approved', 'archived'])],
+]);
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function sanitizeText(value: unknown, maxLen: number): string {
@@ -215,7 +219,7 @@ app.get('/api/health', (_req, res) => {
   res.json({ ok: true, service: 'nexora-community-api' });
 });
 
-app.post('/api/memberships', (req, res) => {
+app.post('/api/memberships', async (req, res) => {
   try {
     const body = req.body as Record<string, unknown>;
     const fullName = sanitizeText(body.fullName, 120);
@@ -247,6 +251,34 @@ app.post('/api/memberships', (req, res) => {
     const id = generateRecordId('MEM');
     const createdAt = new Date().toISOString();
 
+    if (supabaseAdmin) {
+      try {
+        const { error } = await supabaseAdmin.from('student_memberships').insert({
+          id,
+          full_name: fullName,
+          email,
+          college_name: collegeName,
+          year_of_study: yearOfStudy || 'Undergraduate',
+          interests: interests || 'General Community',
+          motivation,
+          status: 'pending',
+          created_at: createdAt,
+        });
+        if (error) throw new Error(error.message);
+        res.status(201).json({
+          id,
+          status: 'pending',
+          createdAt,
+          message: 'Welcome to Nexora! Your membership request has been recorded.',
+        });
+        return;
+      } catch (err) {
+        console.error('Supabase membership insert failed:', err);
+        res.status(500).json({ error: 'Unable to submit membership right now. Please try again.' });
+        return;
+      }
+    }
+
     db.prepare(
       `INSERT INTO student_memberships
         (id, full_name, email, college_name, year_of_study, interests, motivation, status, created_at)
@@ -274,7 +306,7 @@ app.post('/api/memberships', (req, res) => {
   }
 });
 
-app.post('/api/events/register', (req, res) => {
+app.post('/api/events/register', async (req, res) => {
   try {
     const body = req.body as Record<string, unknown>;
     const eventId = sanitizeText(body.eventId, 80);
@@ -304,6 +336,34 @@ app.post('/api/events/register', (req, res) => {
     const id = generateRecordId('EVT');
     const createdAt = new Date().toISOString();
 
+    if (supabaseAdmin) {
+      try {
+        const { error } = await supabaseAdmin.from('event_registrations').insert({
+          id,
+          event_id: eventId,
+          event_title: eventTitle,
+          full_name: fullName,
+          email,
+          college_name: collegeName,
+          notes,
+          status: 'registered',
+          created_at: createdAt,
+        });
+        if (error) throw new Error(error.message);
+        res.status(201).json({
+          id,
+          status: 'registered',
+          createdAt,
+          message: 'Sample event registration recorded.',
+        });
+        return;
+      } catch (err) {
+        console.error('Supabase event registration failed:', err);
+        res.status(500).json({ error: 'Unable to record registration right now.' });
+        return;
+      }
+    }
+
     db.prepare(
       `INSERT INTO event_registrations
         (id, event_id, event_title, full_name, email, college_name, notes, status, created_at)
@@ -322,7 +382,7 @@ app.post('/api/events/register', (req, res) => {
   }
 });
 
-app.post('/api/enquiries', (req, res) => {
+app.post('/api/enquiries', async (req, res) => {
   try {
     const body = req.body as Record<string, unknown>;
     const fullName = sanitizeText(body.fullName, 120);
@@ -351,6 +411,34 @@ app.post('/api/enquiries', (req, res) => {
 
     const id = generateRecordId('ENQ');
     const createdAt = new Date().toISOString();
+
+    if (supabaseAdmin) {
+      try {
+        const { error } = await supabaseAdmin.from('community_enquiries').insert({
+          id,
+          full_name: fullName,
+          email,
+          college_or_org: collegeOrOrg,
+          enquiry_type: enquiryType,
+          subject: subject || enquiryType,
+          message,
+          status: 'new',
+          created_at: createdAt,
+        });
+        if (error) throw new Error(error.message);
+        res.status(201).json({
+          id,
+          status: 'new',
+          createdAt,
+          message: 'Your message has been saved for the Nexora organizing team.',
+        });
+        return;
+      } catch (err) {
+        console.error('Supabase enquiry insert failed:', err);
+        res.status(500).json({ error: 'Unable to send enquiry right now.' });
+        return;
+      }
+    }
 
     db.prepare(
       `INSERT INTO community_enquiries
@@ -558,8 +646,13 @@ app.patch('/api/admin/:collection/:id', requireAdminAuth, async (req, res) => {
   const id = sanitizeText(req.params.id, 64);
   const status = sanitizeText((req.body as Record<string, unknown>).status, 32);
 
-  if (!ALLOWED_STATUSES.has(status)) {
-    res.status(400).json({ error: 'Invalid status value.' });
+  const allowed = ALLOWED_STATUSES.get(collection);
+  if (!allowed) {
+    res.status(400).json({ error: 'Invalid collection.' });
+    return;
+  }
+  if (!allowed.has(status)) {
+    res.status(400).json({ error: 'Invalid status value for this collection.' });
     return;
   }
 
@@ -567,10 +660,6 @@ app.patch('/api/admin/:collection/:id', requireAdminAuth, async (req, res) => {
   if (collection === 'memberships') table = 'student_memberships';
   else if (collection === 'registrations') table = 'event_registrations';
   else if (collection === 'enquiries') table = 'community_enquiries';
-  else {
-    res.status(400).json({ error: 'Invalid collection.' });
-    return;
-  }
 
   if (supabaseAdmin) {
     try {

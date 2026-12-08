@@ -76,6 +76,10 @@ export interface TeamRoleGroup {
     role: string;
     college: string;
     bio: string;
+    imageUrl?: string;
+    linkedInUrl?: string;
+    githubUrl?: string;
+    websiteUrl?: string;
     isFounder?: boolean;
     isPlaceholder: boolean;
   }[];
@@ -533,15 +537,16 @@ export const PROGRAMS: ProgramItem[] = [
 export const TEAM_GROUPS: TeamRoleGroup[] = [
   {
     groupId: 'founder',
-    groupTitle: 'Founder & Organizer',
+    groupTitle: 'Founder',
     groupDescription:
       'The student initiative behind Nexora, focused on building an open, welcoming platform for student connection and growth.',
     members: [
       {
         id: 'aafreen-taj',
         name: 'Aafreen Taj',
-        role: 'Founder & Organizer',
+        role: 'Founder',
         college: 'Nexora Student Community',
+        linkedInUrl: 'https://www.linkedin.com/in/aafreen-taj-n-322a5a380',
         bio: 'Founded Nexora to create an inclusive inter-college space where students can connect beyond campus boundaries, develop practical technical and leadership skills, collaborate on meaningful projects, and support one another’s growth.',
         isFounder: true,
         isPlaceholder: false,
@@ -552,23 +557,29 @@ export const TEAM_GROUPS: TeamRoleGroup[] = [
     groupId: 'core-team',
     groupTitle: 'Core Team',
     groupDescription:
-      'Editable placeholder slots for student leaders guiding community strategy, events, and technical initiatives.',
+      'Core team members guiding community strategy, events, and technical initiatives.',
     members: [
       {
-        id: 'core-placeholder-1',
-        name: '[Core Lead — Name Placeholder]',
-        role: '[Community Operations Lead]',
-        college: '[College / University Placeholder]',
-        bio: 'Editable profile placeholder for a Core Team member helping coordinate community schedules, partnerships, and member onboarding.',
-        isPlaceholder: true,
+        id: 'thwaha-shuhaib',
+        name: 'Thwaha Shuhaib',
+        role: 'Co-founder',
+        college: 'Nexora Student Community',
+        imageUrl: '/assets/uploads/thwaha.jpg',
+        linkedInUrl: 'https://www.linkedin.com/in/thwaha-shuhaib',
+        githubUrl: 'https://github.com/infinity0308',
+        websiteUrl: 'https://thaha.in',
+        bio: 'Co-founder of Nexora, driving community strategy, technical initiatives, and platform development.',
+        isPlaceholder: false,
       },
       {
-        id: 'core-placeholder-2',
-        name: '[Core Lead — Name Placeholder]',
-        role: '[Technical & Events Lead]',
-        college: '[College / University Placeholder]',
-        bio: 'Editable profile placeholder for a Core Team member supporting workshops, hackathons, and project collaboration tracks.',
-        isPlaceholder: true,
+        id: 'asif-ibrahim',
+        name: 'Asif Ibrahim',
+        role: 'Organiser',
+        college: 'Nexora Student Community',
+        imageUrl: '/assets/uploads/asif.jpg',
+        linkedInUrl: 'https://www.linkedin.com/in/aasif-ibrahim-135b9b371',
+        bio: 'Core team member supporting community operations, events, and student outreach.',
+        isPlaceholder: false,
       },
     ],
   },
