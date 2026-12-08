@@ -1,0 +1,6 @@
+{
+  "name": "Nexora",
+  "description": "Nexora — Learn. Lead. Connect. Grow. An inclusive student-led community connecting students across colleges through workshops, hackathons, leadership programs, and collaborative learning.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
