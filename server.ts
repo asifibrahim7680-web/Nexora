@@ -2,7 +2,6 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
 import express, { type NextFunction, type Request, type Response } from 'express';
@@ -44,69 +43,83 @@ const TOKEN_SECRET =
     ? process.env.SESSION_SECRET
     : crypto.randomBytes(32).toString('hex');
 
-const preferredDataDir = path.resolve(__dirname, 'data');
-let DATA_DIR = preferredDataDir;
+// SQLite is lazily loaded because `node:sqlite` requires Node.js 22+.
+// On platforms without it (e.g. Vercel nodejs20.x), Supabase is used instead.
+let DatabaseSync: any;
 try {
-  if (!fs.existsSync(preferredDataDir)) {
-    fs.mkdirSync(preferredDataDir, { recursive: true });
-  }
-  fs.accessSync(preferredDataDir, fs.constants.W_OK);
+  DatabaseSync = (await import('node:sqlite')).DatabaseSync;
 } catch {
-  DATA_DIR = path.join(os.tmpdir(), 'nexora-community-data');
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-  }
+  DatabaseSync = undefined;
 }
 
-const DB_PATH = path.resolve(DATA_DIR, 'nexora-community.db');
-const db = new DatabaseSync(DB_PATH);
+let db: any = null;
+let DB_PATH = '';
 
-db.exec(`
-  PRAGMA journal_mode = WAL;
+if (DatabaseSync) {
+  const preferredDataDir = path.resolve(__dirname, 'data');
+  let DATA_DIR = preferredDataDir;
+  try {
+    if (!fs.existsSync(preferredDataDir)) {
+      fs.mkdirSync(preferredDataDir, { recursive: true });
+    }
+    fs.accessSync(preferredDataDir, fs.constants.W_OK);
+  } catch {
+    DATA_DIR = path.join(os.tmpdir(), 'nexora-community-data');
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+  }
 
-  CREATE TABLE IF NOT EXISTS student_memberships (
-    id TEXT PRIMARY KEY,
-    full_name TEXT NOT NULL,
-    email TEXT NOT NULL,
-    college_name TEXT NOT NULL,
-    year_of_study TEXT NOT NULL,
-    interests TEXT NOT NULL,
-    motivation TEXT NOT NULL,
-    status TEXT NOT NULL DEFAULT 'pending',
-    created_at TEXT NOT NULL
-  );
+  DB_PATH = path.resolve(DATA_DIR, 'nexora-community.db');
+  db = new DatabaseSync(DB_PATH);
 
-  CREATE TABLE IF NOT EXISTS event_registrations (
-    id TEXT PRIMARY KEY,
-    event_id TEXT NOT NULL,
-    event_title TEXT NOT NULL,
-    full_name TEXT NOT NULL,
-    email TEXT NOT NULL,
-    college_name TEXT NOT NULL,
-    notes TEXT NOT NULL DEFAULT '',
-    status TEXT NOT NULL DEFAULT 'registered',
-    created_at TEXT NOT NULL
-  );
+  db.exec(`
+    PRAGMA journal_mode = WAL;
 
-  CREATE TABLE IF NOT EXISTS community_enquiries (
-    id TEXT PRIMARY KEY,
-    full_name TEXT NOT NULL,
-    email TEXT NOT NULL,
-    college_or_org TEXT NOT NULL DEFAULT '',
-    enquiry_type TEXT NOT NULL,
-    subject TEXT NOT NULL,
-    message TEXT NOT NULL,
-    status TEXT NOT NULL DEFAULT 'new',
-    created_at TEXT NOT NULL
-  );
+    CREATE TABLE IF NOT EXISTS student_memberships (
+      id TEXT PRIMARY KEY,
+      full_name TEXT NOT NULL,
+      email TEXT NOT NULL,
+      college_name TEXT NOT NULL,
+      year_of_study TEXT NOT NULL,
+      interests TEXT NOT NULL,
+      motivation TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'pending',
+      created_at TEXT NOT NULL
+    );
 
-  CREATE TABLE IF NOT EXISTS admin_credentials (
-    id INTEGER PRIMARY KEY CHECK (id = 1),
-    passcode_hash TEXT NOT NULL,
-    salt TEXT NOT NULL,
-    created_at TEXT NOT NULL
-  );
-`);
+    CREATE TABLE IF NOT EXISTS event_registrations (
+      id TEXT PRIMARY KEY,
+      event_id TEXT NOT NULL,
+      event_title TEXT NOT NULL,
+      full_name TEXT NOT NULL,
+      email TEXT NOT NULL,
+      college_name TEXT NOT NULL,
+      notes TEXT NOT NULL DEFAULT '',
+      status TEXT NOT NULL DEFAULT 'registered',
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS community_enquiries (
+      id TEXT PRIMARY KEY,
+      full_name TEXT NOT NULL,
+      email TEXT NOT NULL,
+      college_or_org TEXT NOT NULL DEFAULT '',
+      enquiry_type TEXT NOT NULL,
+      subject TEXT NOT NULL,
+      message TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'new',
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS admin_credentials (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      passcode_hash TEXT NOT NULL,
+      salt TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
+  `);
+}
 
 const ALLOWED_ENQUIRY_TYPES = new Set([
   'Student Enquiry',
@@ -206,6 +219,7 @@ function getAdminAuthMode(): 'env' | 'claimed' | 'unclaimed' {
   if (envPass && envPass.length > 0) {
     return 'env';
   }
+  if (!db) return 'unclaimed';
   const row = db
     .prepare('SELECT id FROM admin_credentials WHERE id = 1')
     .get() as { id: number } | undefined;
@@ -279,6 +293,10 @@ app.post('/api/memberships', async (req, res) => {
       }
     }
 
+    if (!db) {
+      res.status(500).json({ error: 'Database unavailable.' });
+      return;
+    }
     db.prepare(
       `INSERT INTO student_memberships
         (id, full_name, email, college_name, year_of_study, interests, motivation, status, created_at)
@@ -364,6 +382,10 @@ app.post('/api/events/register', async (req, res) => {
       }
     }
 
+    if (!db) {
+      res.status(500).json({ error: 'Database unavailable.' });
+      return;
+    }
     db.prepare(
       `INSERT INTO event_registrations
         (id, event_id, event_title, full_name, email, college_name, notes, status, created_at)
@@ -440,6 +462,10 @@ app.post('/api/enquiries', async (req, res) => {
       }
     }
 
+    if (!db) {
+      res.status(500).json({ error: 'Database unavailable.' });
+      return;
+    }
     db.prepare(
       `INSERT INTO community_enquiries
         (id, full_name, email, college_or_org, enquiry_type, subject, message, status, created_at)
@@ -488,6 +514,10 @@ app.post('/api/admin/claim', (req, res) => {
   const passcodeHash = hashPasscodeScrypt(passcode, salt);
   const createdAt = new Date().toISOString();
 
+  if (!db) {
+    res.status(500).json({ error: 'Database unavailable.' });
+    return;
+  }
   const result = db
     .prepare(
       `INSERT OR IGNORE INTO admin_credentials (id, passcode_hash, salt, created_at)
@@ -524,8 +554,10 @@ app.post('/api/admin/login', (req, res) => {
     return;
   }
   const row = db
-    .prepare('SELECT passcode_hash, salt FROM admin_credentials WHERE id = 1')
-    .get() as { passcode_hash: string; salt: string } | undefined;
+    ? db
+        .prepare('SELECT passcode_hash, salt FROM admin_credentials WHERE id = 1')
+        .get() as { passcode_hash: string; salt: string } | undefined
+    : undefined;
   if (!row || !timingSafeStringMatch(hashPasscodeScrypt(passcode, row.salt), row.passcode_hash)) {
     res.status(401).json({ error: 'Invalid passcode.' });
     return;
@@ -614,6 +646,11 @@ app.get('/api/admin/submissions', requireAdminAuth, async (_req, res) => {
     }
   }
 
+  if (!db) {
+    res.status(500).json({ error: 'Database unavailable.' });
+    return;
+  }
+
   const memberships = db
     .prepare(
       `SELECT id, full_name AS fullName, email, college_name AS collegeName,
@@ -685,6 +722,10 @@ app.patch('/api/admin/:collection/:id', requireAdminAuth, async (req, res) => {
     }
   }
 
+  if (!db) {
+    res.status(500).json({ error: 'Database unavailable.' });
+    return;
+  }
   const result = db.prepare(`UPDATE ${table} SET status = ? WHERE id = ?`).run(status, id);
   if (result.changes === 0) {
     res.status(404).json({ error: 'Record not found.' });
