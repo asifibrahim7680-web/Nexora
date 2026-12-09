@@ -1,56 +1,55 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { ArrowRight, UserCheck, Users, Linkedin } from 'lucide-react';
 import { COMMUNITY_IMAGES, TEAM_GROUPS, COMMUNITY_INFO } from '../content/communityData';
 import { ResilientImage } from './ResilientImage';
 import { Reveal } from './Reveal';
+import { SEO } from './SEO';
 
 interface TeamPageProps {
   onNavigate: (path: string) => void;
 }
 
-export const TeamPage: React.FC<TeamPageProps> = ({ onNavigate }) => {
-  useEffect(() => {
-    const members = TEAM_GROUPS.flatMap((g) => g.members).filter((m) => !m.isPlaceholder);
-    const ldJson = {
-      '@context': 'https://schema.org',
-      '@type': 'Organization',
-      name: COMMUNITY_INFO.name,
-      url: typeof window !== 'undefined' ? window.location.origin : '',
-      logo: '/assets/uploads/logo.png',
-      founder: {
+export const TeamPage: React.FC<TeamPageProps> = ({
+  onNavigate,
+}) => {
+  const members = TEAM_GROUPS.flatMap((g) => g.members).filter((m) => !m.isPlaceholder);
+  const ldJson = {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: COMMUNITY_INFO.name,
+    url: 'https://nexora-community-0308.vercel.app/team',
+    logo: 'https://nexora-community-0308.vercel.app/assets/uploads/logo.png',
+    founder: {
+      '@type': 'Person',
+      name: 'Aafreen Taj',
+      jobTitle: 'Founder',
+      url: 'https://www.linkedin.com/in/aafreen-taj-n-322a5a380',
+    },
+    member: members.map((m) => {
+      const sameAs: string[] = [];
+      if (m.githubUrl) sameAs.push(m.githubUrl);
+      if (m.websiteUrl) sameAs.push(m.websiteUrl);
+      return {
         '@type': 'Person',
-        name: 'Aafreen Taj',
-        jobTitle: 'Founder',
-        url: 'https://www.linkedin.com/in/aafreen-taj-n-322a5a380',
-      },
-      member: members.map((m) => {
-        const sameAs: string[] = [];
-        if (m.githubUrl) sameAs.push(m.githubUrl);
-        if (m.websiteUrl) sameAs.push(m.websiteUrl);
-        return {
-          '@type': 'Person',
-          name: m.name,
-          jobTitle: m.role,
-          url: m.linkedInUrl || undefined,
-          sameAs: sameAs.length > 0 ? sameAs : undefined,
-        };
-      }),
-    };
-    const existing = document.getElementById('nexora-team-ld-json');
-    if (existing) existing.remove();
-    const script = document.createElement('script');
-    script.id = 'nexora-team-ld-json';
-    script.type = 'application/ld+json';
-    script.textContent = JSON.stringify(ldJson);
-    document.head.appendChild(script);
-    return () => {
-      const el = document.getElementById('nexora-team-ld-json');
-      if (el) el.remove();
-    };
-  }, []);
+        name: m.name,
+        jobTitle: m.role,
+        url: m.linkedInUrl || undefined,
+        sameAs: sameAs.length > 0 ? sameAs : undefined,
+      };
+    }),
+  };
 
   return (
-    <section className="py-16 lg:py-20 bg-white border-b border-[#E5E3F4]">
+    <>
+      <SEO
+        title="Nexora Team — Founder & Core Members"
+        description="Meet the Nexora team: Founder Aafreen Taj and core members Thwaha Shuhaib (Co-founder) and Asif Ibrahim (Co-founder). Student organizers driving community growth across colleges."
+        pathname="/team"
+        ogImage="/assets/uploads/logo.png"
+        jsonLd={ldJson}
+      />
+
+      <section className="py-16 lg:py-20 bg-white border-b border-[#E5E3F4]">
       <div className="max-w-7xl mx-auto px-6 flex flex-col gap-14">
         <div className="p-4 rounded-xl bg-[#F7F6FF] border border-[#E5E3F4] text-sm font-body text-[#4E526E]">
           Nexora is founded by{' '}
@@ -177,5 +176,6 @@ export const TeamPage: React.FC<TeamPageProps> = ({ onNavigate }) => {
         </div>
       </div>
     </section>
+    </>
   );
 };

@@ -3,6 +3,7 @@ import { ArrowRight, Building2, Compass, Users } from 'lucide-react';
 import { CHAPTER_PLACEHOLDERS, COMMUNITY_IMAGES } from '../content/communityData';
 import { ResilientImage } from './ResilientImage';
 import { Reveal } from './Reveal';
+import { SEO } from './SEO';
 
 interface ChaptersPageProps {
   onStartChapter: () => void;
@@ -11,6 +12,20 @@ interface ChaptersPageProps {
 export const ChaptersPage: React.FC<ChaptersPageProps> = ({ onStartChapter }) => {
   return (
     <>
+      <SEO
+        title="Nexora College Chapters — Start a Campus Chapter"
+        description="Bringing Nexora directly to student campuses. Connect your campus with an inter-college student ecosystem through Chapter Coordinators, peer activities, and collaborative events."
+        pathname="/chapters"
+        ogImage="/assets/uploads/logo.png"
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@type': 'Organization',
+          name: 'Nexora',
+          url: 'https://nexora-community-0308.vercel.app/chapters',
+          logo: 'https://nexora-community-0308.vercel.app/assets/uploads/logo.png',
+          description: 'Bringing Nexora directly to student campuses through Chapter Coordinators, peer activities, and collaborative events.',
+        }}
+      />
       <section className="py-16 lg:py-20 bg-white border-b border-[#E5E3F4]">
         <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <Reveal className="lg:col-span-6 flex flex-col gap-5">

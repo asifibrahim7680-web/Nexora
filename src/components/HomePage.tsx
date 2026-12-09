@@ -20,6 +20,7 @@ import {
 } from '../content/communityData';
 import { ResilientImage } from './ResilientImage';
 import { Reveal } from './Reveal';
+import { SEO } from './SEO';
 
 interface HomePageProps {
   onNavigate: (path: string) => void;
@@ -51,6 +52,45 @@ export const HomePage: React.FC<HomePageProps> = ({
 
   return (
     <>
+      <SEO
+        title="Nexora — Learn. Lead. Connect. Grow."
+        description="Nexora is an inclusive student-led community founded by Aafreen Taj connecting students across colleges through workshops, hackathons, leadership programs, and collaborative projects."
+        pathname="/"
+        ogImage="/assets/uploads/logo.png"
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@type': 'Organization',
+          name: 'Nexora',
+          url: 'https://nexora-community-0308.vercel.app/',
+          logo: 'https://nexora-community-0308.vercel.app/assets/uploads/logo.png',
+          founder: {
+            '@type': 'Person',
+            name: 'Aafreen Taj',
+            jobTitle: 'Founder',
+            url: 'https://www.linkedin.com/in/aafreen-taj-n-322a5a380',
+          },
+          member: [
+            {
+              '@type': 'Person',
+              name: 'Thwaha Shuhaib',
+              jobTitle: 'Co-founder',
+              url: 'https://www.linkedin.com/in/thwaha-shuhaib',
+              sameAs: ['https://github.com/infinity0308', 'https://thaha.in'],
+            },
+            {
+              '@type': 'Person',
+              name: 'Asif Ibrahim',
+              jobTitle: 'Co-founder',
+              url: 'https://www.linkedin.com/in/aasif-ibrahim-135b9b371',
+            },
+          ],
+          description: 'Nexora is an inclusive student-led community connecting students across colleges through workshops, hackathons, leadership programs, and collaborative projects.',
+          address: {
+            '@type': 'Place',
+            address: 'Inter-College Student Network · Online & Campus Chapters',
+          },
+        }}
+      />
       {/* Hero Section */}
       <section className="relative overflow-hidden bg-[#F7F6FF] border-b border-[#E5E3F4] py-16 lg:py-24">
         <div

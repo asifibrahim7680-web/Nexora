@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { MEMBERSHIP_BENEFITS } from '../content/communityData';
 import { submitMembershipRecord } from '../lib/supabase';
 import { Reveal } from './Reveal';
+import { SEO } from './SEO';
 
 interface MembershipFormState {
   fullName: string;
@@ -100,7 +101,28 @@ export const MembershipPage: React.FC = () => {
   };
 
   return (
-    <section className="py-16 lg:py-20 bg-white border-b border-[#E5E3F4]">
+    <>
+      <SEO
+        title="Nexora Membership — Join the Student Community"
+        description="Become a Nexora student member to join workshops, collaborate on projects, build leadership confidence, and connect across campuses. Open to students across all colleges and disciplines."
+        pathname="/membership"
+        ogImage="/assets/uploads/logo.png"
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@type': 'Organization',
+          name: 'Nexora',
+          url: 'https://nexora-community-0308.vercel.app/membership',
+          logo: 'https://nexora-community-0308.vercel.app/assets/uploads/logo.png',
+          founder: {
+            '@type': 'Person',
+            name: 'Aafreen Taj',
+            jobTitle: 'Founder',
+            url: 'https://www.linkedin.com/in/aafreen-taj-n-322a5a380',
+          },
+          description: 'Become a Nexora student member to join workshops, collaborate on projects, build leadership confidence, and connect across campuses.',
+        }}
+      />
+      <section className="py-16 lg:py-20 bg-white border-b border-[#E5E3F4]">
       <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
         <Reveal className="lg:col-span-5 flex flex-col gap-6">
           <span className="font-label text-xs font-bold tracking-[0.12em] uppercase text-[#6D4AFF]">
@@ -345,5 +367,6 @@ export const MembershipPage: React.FC = () => {
         </Reveal>
       </div>
     </section>
+    </>
   );
 };

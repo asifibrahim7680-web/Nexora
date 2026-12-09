@@ -3,6 +3,7 @@ import { ArrowRight, BookOpen, Compass, Globe, Sparkles, Users } from 'lucide-re
 import { COMMUNITY_IMAGES, COMMUNITY_INFO } from '../content/communityData';
 import { ResilientImage } from './ResilientImage';
 import { Reveal } from './Reveal';
+import { SEO } from './SEO';
 
 interface AboutPageProps {
   onNavigate: (path: string) => void;
@@ -44,6 +45,26 @@ const COMMUNITY_PILLARS = [
 export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
   return (
     <>
+      <SEO
+        title="About Nexora — Our Story, Vision & Mission"
+        description="Learn about Nexora, an inclusive student-led community founded by Aafreen Taj. Discover our vision, mission, and how inter-college collaboration empowers students across campuses."
+        pathname="/about"
+        ogImage="/assets/uploads/logo.png"
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@type': 'Organization',
+          name: 'Nexora',
+          url: 'https://nexora-community-0308.vercel.app/about',
+          logo: 'https://nexora-community-0308.vercel.app/assets/uploads/logo.png',
+          founder: {
+            '@type': 'Person',
+            name: 'Aafreen Taj',
+            jobTitle: 'Founder',
+            url: 'https://www.linkedin.com/in/aafreen-taj-n-322a5a380',
+          },
+          description: 'Nexora is an inclusive student-led community connecting students across colleges through workshops, hackathons, leadership programs, and collaborative projects.',
+        }}
+      />
       {/* About Pillars */}
       <section className="py-16 lg:py-20 bg-white border-b border-[#E5E3F4]">
         <div className="max-w-7xl mx-auto px-6 flex flex-col gap-12">

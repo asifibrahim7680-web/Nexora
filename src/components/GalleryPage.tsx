@@ -3,6 +3,7 @@ import { Camera } from 'lucide-react';
 import { GALLERY_ITEMS, GalleryItem } from '../content/communityData';
 import { ResilientImage } from './ResilientImage';
 import { Reveal } from './Reveal';
+import { SEO } from './SEO';
 
 const GALLERY_CATEGORIES: Array<'All' | GalleryItem['category']> = [
   'All',
@@ -24,7 +25,22 @@ export const GalleryPage: React.FC = () => {
       : GALLERY_ITEMS.filter((item) => item.category === selectedCategory);
 
   return (
-    <section className="py-16 lg:py-20 bg-white border-b border-[#E5E3F4]">
+    <>
+      <SEO
+        title="Nexora Community Gallery — Student Events & Activities"
+        description="Browse the Nexora community gallery across workshops, hackathons, student meetups, and team coordination activities."
+        pathname="/gallery"
+        ogImage="/assets/uploads/logo.png"
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@type': 'Organization',
+          name: 'Nexora',
+          url: 'https://nexora-community-0308.vercel.app/gallery',
+          logo: 'https://nexora-community-0308.vercel.app/assets/uploads/logo.png',
+          description: 'Browse the Nexora community gallery across workshops, hackathons, student meetups, and team coordination activities.',
+        }}
+      />
+      <section className="py-16 lg:py-20 bg-white border-b border-[#E5E3F4]">
       <div className="max-w-7xl mx-auto px-6 flex flex-col gap-10">
         <div className="p-4 rounded-xl bg-[#F7F6FF] border border-[#E5E3F4] text-sm font-body text-[#4E526E]">
           Gallery frames below use clearly marked replaceable placeholder visuals until
@@ -96,5 +112,6 @@ export const GalleryPage: React.FC = () => {
         </div>
       </div>
     </section>
+    </>
   );
 };

@@ -7,6 +7,7 @@ import {
 } from '../content/communityData';
 import { ResilientImage } from './ResilientImage';
 import { Reveal } from './Reveal';
+import { SEO } from './SEO';
 
 interface EventsPageProps {
   onSelectEvent: (event: CommunityEvent) => void;
@@ -34,7 +35,22 @@ export const EventsPage: React.FC<EventsPageProps> = ({ onSelectEvent }) => {
   });
 
   return (
-    <section className="py-16 lg:py-20 bg-white border-b border-[#E5E3F4]">
+    <>
+      <SEO
+        title="Nexora Events — Workshops, Hackathons & Meetups"
+        description="Browse upcoming and past sample event formats at Nexora across technical workshops, coding contests, webinars, and student networking circles."
+        pathname="/events"
+        ogImage="/assets/uploads/logo.png"
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@type': 'Organization',
+          name: 'Nexora',
+          url: 'https://nexora-community-0308.vercel.app/events',
+          logo: 'https://nexora-community-0308.vercel.app/assets/uploads/logo.png',
+          description: 'Browse upcoming and past sample event formats at Nexora across technical workshops, coding contests, webinars, and student networking circles.',
+        }}
+      />
+      <section className="py-16 lg:py-20 bg-white border-b border-[#E5E3F4]">
       <div className="max-w-7xl mx-auto px-6 flex flex-col gap-10">
         {/* Notice about sample events */}
         <div className="p-4 rounded-xl bg-[#F7F6FF] border border-[#E5E3F4] text-sm font-body text-[#4E526E]">
@@ -186,5 +202,6 @@ export const EventsPage: React.FC<EventsPageProps> = ({ onSelectEvent }) => {
         )}
       </div>
     </section>
+    </>
   );
 };

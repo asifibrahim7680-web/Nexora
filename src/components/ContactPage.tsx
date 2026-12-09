@@ -14,6 +14,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { COMMUNITY_INFO } from '../content/communityData';
 import { submitCommunityEnquiryRecord } from '../lib/supabase';
+import { SEO } from './SEO';
 
 interface ContactPageProps {
   preselectedEnquiryType: string;
@@ -120,7 +121,40 @@ export const ContactPage: React.FC<ContactPageProps> = ({
   };
 
   return (
-    <section className="py-16 lg:py-20 bg-white border-b border-[#E5E3F4]">
+    <>
+      <SEO
+        title="Contact Nexora — Get in Touch with Our Student Community"
+        description="Reach out to Nexora for student enquiries, college collaboration ideas, partnerships, program interest, or requests to start a campus chapter. Connect with our organizing team today."
+        pathname="/contact"
+        ogImage="/assets/uploads/logo.png"
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@type': 'Organization',
+          name: 'Nexora',
+          url: 'https://nexora-community-0308.vercel.app/contact',
+          logo: 'https://nexora-community-0308.vercel.app/assets/uploads/logo.png',
+          founder: {
+            '@type': 'Person',
+            name: 'Aafreen Taj',
+            jobTitle: 'Founder',
+            url: 'https://www.linkedin.com/in/aafreen-taj-n-322a5a380',
+          },
+          contactPoint: {
+            '@type': 'ContactPoint',
+            telephone: '',
+            email: 'hello@nexora.community',
+            contactType: 'customer service',
+            availableLanguage: ['English'],
+          },
+          sameAs: [
+            'https://www.instagram.com',
+            'https://www.linkedin.com',
+            'https://github.com',
+          ],
+          description: 'Reach out to Nexora for student enquiries, college collaboration ideas, partnerships, program interest, or requests to start a campus chapter.',
+        }}
+      />
+      <section className="py-16 lg:py-20 bg-white border-b border-[#E5E3F4]">
       <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
         <div className="lg:col-span-5 flex flex-col gap-6">
           <div className="flex flex-col gap-3">
@@ -391,5 +425,6 @@ export const ContactPage: React.FC<ContactPageProps> = ({
         </div>
       </div>
     </section>
+    </>
   );
 };

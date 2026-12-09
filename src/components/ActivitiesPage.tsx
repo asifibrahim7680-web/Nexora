@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { ACTIVITIES, ActivityIconName, ActivityItem } from '../content/communityData';
 import { Reveal } from './Reveal';
+import { SEO } from './SEO';
 
 interface ActivitiesPageProps {
   onSelectActivity: (activity: ActivityItem) => void;
@@ -53,7 +54,22 @@ const ActivityIcon: React.FC<{ name: ActivityIconName }> = ({ name }) => {
 
 export const ActivitiesPage: React.FC<ActivitiesPageProps> = ({ onSelectActivity }) => {
   return (
-    <section className="py-16 lg:py-20 bg-white border-b border-[#E5E3F4]">
+    <>
+      <SEO
+        title="Nexora Activities — Workshops, Hackathons & Student Events"
+        description="Explore 10 core student community formats at Nexora—from technical and communication workshops to hackathons, coding competitions, and innovation challenges."
+        pathname="/activities"
+        ogImage="/assets/uploads/logo.png"
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@type': 'Organization',
+          name: 'Nexora',
+          url: 'https://nexora-community-0308.vercel.app/activities',
+          logo: 'https://nexora-community-0308.vercel.app/assets/uploads/logo.png',
+          description: 'Explore 10 core student community formats at Nexora—from technical and communication workshops to hackathons, coding competitions, and innovation challenges.',
+        }}
+      />
+      <section className="py-16 lg:py-20 bg-white border-b border-[#E5E3F4]">
       <div className="max-w-7xl mx-auto px-6 flex flex-col gap-12">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
           {ACTIVITIES.map((activity, idx) => (
@@ -118,5 +134,6 @@ export const ActivitiesPage: React.FC<ActivitiesPageProps> = ({ onSelectActivity
         </div>
       </div>
     </section>
+    </>
   );
 };

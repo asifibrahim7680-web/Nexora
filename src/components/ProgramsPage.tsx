@@ -2,6 +2,7 @@ import React from 'react';
 import { ArrowRight, Check } from 'lucide-react';
 import { PROGRAMS } from '../content/communityData';
 import { Reveal } from './Reveal';
+import { SEO } from './SEO';
 
 interface ProgramsPageProps {
   onApplyProgram: (programTitle: string) => void;
@@ -15,7 +16,22 @@ const ACCENT_BORDER: Record<'purple' | 'blue' | 'orange', string> = {
 
 export const ProgramsPage: React.FC<ProgramsPageProps> = ({ onApplyProgram }) => {
   return (
-    <section className="py-16 lg:py-20 bg-white border-b border-[#E5E3F4]">
+    <>
+      <SEO
+        title="Nexora Programs — Campus Ambassador & Leadership"
+        description="Explore Nexora programs including Campus Ambassador roles, Student Volunteering, Community Leadership, Internship Information sharing, and peer-led Skill Development."
+        pathname="/programs"
+        ogImage="/assets/uploads/logo.png"
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@type': 'Organization',
+          name: 'Nexora',
+          url: 'https://nexora-community-0308.vercel.app/programs',
+          logo: 'https://nexora-community-0308.vercel.app/assets/uploads/logo.png',
+          description: 'Explore Nexora programs including Campus Ambassador roles, Student Volunteering, Community Leadership, Internship Information sharing, and peer-led Skill Development.',
+        }}
+      />
+      <section className="py-16 lg:py-20 bg-white border-b border-[#E5E3F4]">
       <div className="max-w-7xl mx-auto px-6 flex flex-col gap-10">
         <div className="p-4 rounded-xl bg-[#F7F6FF] border border-[#E5E3F4] text-sm font-body text-[#4E526E]">
           Nexora programs focus on peer learning, community leadership, and verified
@@ -104,5 +120,6 @@ export const ProgramsPage: React.FC<ProgramsPageProps> = ({ onApplyProgram }) =>
         </div>
       </div>
     </section>
+    </>
   );
 };
