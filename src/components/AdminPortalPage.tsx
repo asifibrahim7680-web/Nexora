@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Calendar, Loader2, Lock, Mail, RefreshCw, Users, X } from 'lucide-react';
+import { ArrowLeft, Calendar, Loader2, Lock, Mail, RefreshCw, Users, X } from 'lucide-react';
 
 interface MembershipRecord {
   id: string;
@@ -36,14 +36,12 @@ interface EnquiryRecord {
   createdAt: string;
 }
 
-interface AdminPortalModalProps {
-  isOpen: boolean;
-  onClose: () => void;
+interface AdminPortalPageProps {
+  onNavigate: (path: string) => void;
 }
 
-export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
-  isOpen,
-  onClose,
+export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({
+  onNavigate,
 }) => {
   const [token, setToken] = useState<string | null>(null);
   const [authMode, setAuthMode] = useState<'loading' | 'env' | 'claimed' | 'unclaimed'>(
@@ -63,16 +61,15 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
   const [dataError, setDataError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!isOpen) return;
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
+      if (event.key === 'Escape') onNavigate('/');
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+  }, [onNavigate]);
 
   useEffect(() => {
-    if (!isOpen || token) return;
+    if (token) return;
     let cancelled = false;
     setAuthMode('loading');
     fetch('/api/admin/status')
@@ -86,7 +83,7 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [isOpen, token]);
+  }, [token]);
 
   const fetchSubmissions = async (authToken: string) => {
     setIsLoadingData(true);
@@ -145,54 +142,39 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
     }
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#15172A]/65 backdrop-blur-sm"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="admin-portal-title"
-      onClick={onClose}
-    >
-      <div
-        className="w-full max-w-4xl rounded-2xl bg-white border border-[#E5E3F4] p-6 sm:p-8 flex flex-col gap-6 max-h-[90vh] overflow-y-auto"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-start justify-between gap-4">
+    <section className="py-16 lg:py-20 bg-white border-b border-[#E5E3F4]">
+      <div className="max-w-7xl mx-auto px-6 flex flex-col gap-14">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex flex-col gap-1">
             <span className="font-label text-xs font-bold uppercase tracking-wider text-[#6D4AFF]">
               Nexora Organizer Portal
             </span>
-            <h3
-              id="admin-portal-title"
-              className="font-headline text-2xl font-bold text-[#15172A]"
-            >
+            <h2 className="font-headline text-2xl font-bold text-[#15172A]">
               Community Submissions
-            </h3>
+            </h2>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close portal"
-            className="w-10 h-10 rounded-lg bg-[#F7F6FF] border border-[#E5E3F4] flex items-center justify-center text-[#4E526E] hover:text-[#15172A] shrink-0"
-          >
-            <X className="w-5 h-5" aria-hidden="true" />
-          </button>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => onNavigate('/')}
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#6D4AFF] text-white font-label text-sm font-semibold hover:bg-[#5535E0] transition-colors"
+            >
+              <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+              <span>Back to Home</span>
+            </button>
+          </div>
         </div>
 
         {!token ? (
-          <form
-            onSubmit={handleAuthSubmit}
-            className="p-6 rounded-xl bg-[#F7F6FF] border border-[#E5E3F4] flex flex-col gap-4 max-w-md"
-          >
+          <div className="p-6 rounded-xl bg-[#F7F6FF] border border-[#E5E3F4] flex flex-col gap-4 max-w-md">
             <div className="flex items-center gap-2.5 text-[#15172A]">
               <Lock className="w-4 h-4 text-[#6D4AFF]" aria-hidden="true" />
-              <h4 className="font-headline text-base font-bold">
+              <h3 className="font-headline text-base font-bold">
                 {authMode === 'unclaimed'
                   ? 'First-Run Organizer Setup'
                   : 'Organizer Sign In'}
-              </h4>
+              </h3>
             </div>
             <p className="font-body text-sm text-[#4E526E]">
               {authMode === 'unclaimed'
@@ -209,33 +191,38 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
               </div>
             )}
 
-            <input
-              type="password"
-              required
-              minLength={authMode === 'unclaimed' ? 8 : 1}
-              value={passcode}
-              onChange={(e) => setPasscode(e.target.value)}
-              placeholder={
-                authMode === 'unclaimed'
-                  ? 'Choose 8+ character passcode'
-                  : 'Enter organizer passcode'
-              }
-              className="w-full px-3.5 py-2.5 rounded-lg bg-white border border-[#E5E3F4] text-sm text-[#15172A]"
-            />
-
-            <button
-              type="submit"
-              disabled={isAuthenticating || authMode === 'loading'}
-              className="self-start inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#6D4AFF] text-white font-label text-sm font-semibold hover:bg-[#5535E0] disabled:opacity-60"
+            <form
+              onSubmit={handleAuthSubmit}
+              className="flex flex-col gap-3"
             >
-              {isAuthenticating && (
-                <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-              )}
-              <span>
-                {authMode === 'unclaimed' ? 'Claim Organizer Access' : 'Sign In'}
-              </span>
-            </button>
-          </form>
+              <input
+                type="password"
+                required
+                minLength={authMode === 'unclaimed' ? 8 : 1}
+                value={passcode}
+                onChange={(e) => setPasscode(e.target.value)}
+                placeholder={
+                  authMode === 'unclaimed'
+                    ? 'Choose 8+ character passcode'
+                    : 'Enter organizer passcode'
+                }
+                className="w-full px-3.5 py-2.5 rounded-lg bg-white border border-[#E5E3F4] text-sm text-[#15172A]"
+              />
+
+              <button
+                type="submit"
+                disabled={isAuthenticating || authMode === 'loading'}
+                className="self-start inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#6D4AFF] text-white font-label text-sm font-semibold hover:bg-[#5535E0] disabled:opacity-60 transition-colors"
+              >
+                {isAuthenticating && (
+                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                )}
+                <span>
+                  {authMode === 'unclaimed' ? 'Claim Organizer Access' : 'Sign In'}
+                </span>
+              </button>
+            </form>
+          </div>
         ) : (
           <div className="flex flex-col gap-5">
             <div className="flex flex-wrap items-center justify-between gap-4">
@@ -399,6 +386,6 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
           </div>
         )}
       </div>
-    </div>
+    </section>
   );
 };

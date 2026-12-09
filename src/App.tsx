@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
 import { AboutPage } from './components/AboutPage';
 import { ActivitiesPage } from './components/ActivitiesPage';
 import { ActivityModal } from './components/ActivityModal';
-import { AdminPortalModal } from './components/AdminPortalModal';
+import { AdminPortalPage } from './components/AdminPortalPage';
 import { ChaptersPage } from './components/ChaptersPage';
 import { ContactPage } from './components/ContactPage';
 import { EventModal } from './components/EventModal';
@@ -35,6 +35,7 @@ const VALID_ROUTES = new Set([
   '/gallery',
   '/membership',
   '/contact',
+  '/admin',
 ]);
 
 const PAGE_TITLES: Record<string, string> = {
@@ -48,6 +49,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/gallery': `Community Gallery — ${COMMUNITY_INFO.name}`,
   '/membership': `Join Us — ${COMMUNITY_INFO.name}`,
   '/contact': `Contact Us — ${COMMUNITY_INFO.name}`,
+  '/admin': `Organizer Portal — ${COMMUNITY_INFO.name}`,
 };
 
 function normalizePath(pathname: string): string {
@@ -62,7 +64,6 @@ export default function App() {
   const [selectedActivity, setSelectedActivity] = useState<ActivityItem | null>(null);
   const [selectedEvent, setSelectedEvent] = useState<CommunityEvent | null>(null);
   const [legalDoc, setLegalDoc] = useState<'privacy' | 'terms' | null>(null);
-  const [adminOpen, setAdminOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [preselectedEnquiryType, setPreselectedEnquiryType] =
     useState<string>('Student Enquiry');
@@ -232,6 +233,20 @@ export default function App() {
           </>
         );
 
+      case '/admin':
+        return (
+          <>
+            <PageBanner
+              eyebrow="Organizer Portal"
+              title="Community Submissions"
+              description="View and manage student memberships, event registrations, and community enquiries."
+              breadcrumb="Organizer Portal"
+              onNavigate={navigate}
+            />
+            <AdminPortalPage onNavigate={navigate} />
+          </>
+        );
+
       default:
         return (
           <HomePage
@@ -254,7 +269,6 @@ export default function App() {
       <Footer
         onNavigate={navigate}
         onOpenLegal={setLegalDoc}
-        onOpenAdmin={() => setAdminOpen(true)}
       />
 
       <ActivityModal
@@ -272,8 +286,6 @@ export default function App() {
       />
 
       <LegalModal documentType={legalDoc} onClose={() => setLegalDoc(null)} />
-
-      <AdminPortalModal isOpen={adminOpen} onClose={() => setAdminOpen(false)} />
 
       <MemberAuthModal isOpen={authOpen} onClose={() => setAuthOpen(false)} />
     </div>

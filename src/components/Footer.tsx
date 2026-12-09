@@ -6,13 +6,11 @@ import { BrandLogo } from './BrandLogo';
 interface FooterProps {
   onNavigate: (path: string) => void;
   onOpenLegal: (doc: 'privacy' | 'terms') => void;
-  onOpenAdmin: () => void;
 }
 
 export const Footer: React.FC<FooterProps> = ({
   onNavigate,
   onOpenLegal,
-  onOpenAdmin,
 }) => {
   const handleLink = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
     e.preventDefault();
@@ -169,7 +167,7 @@ export const Footer: React.FC<FooterProps> = ({
             </button>
             <button
               type="button"
-              onClick={onOpenAdmin}
+              onClick={() => onNavigate('/admin')}
               className="hover:text-[#FF795C] transition-colors"
             >
               Organizer Portal
